@@ -58,11 +58,17 @@
   var $ = function (id) { return document.getElementById(id); };
   function urlFor(mode) { return mode === 'guest' ? C.appUrl : C.staffUrl + '?via=staff'; }
   function launch(mode) {
-    $('choose').hidden = true; $('wait').hidden = false; var url = urlFor(mode); $('go').href = url;
+    openUrl(urlFor(mode));
+  }
+  function openUrl(url) {
+    $('choose').hidden = true; $('wait').hidden = false; $('go').href = url;
     if (navigator.onLine === false) { help(T.off); window.addEventListener('online', function () { location.replace(url); }); return; }
     location.replace(url); setTimeout(function () { help(T.slow); }, 6000);
   }
   function help(text) { $('why').textContent = text; $('help').style.display = 'block'; }
+  // From the INOVEX Hub: pass the one-time ticket on. The general address works without a Google account.
+  var ticket = q.get('hubticket');
+  if (ticket) { try { history.replaceState(null, '', './'); } catch (e) {} openUrl(C.appUrl + '?hubticket=' + encodeURIComponent(ticket)); return; }
   var mode = q.get('choose') ? null : get('inovex-tm:mode', null);
   if (mode === 'staff' || mode === 'guest') launch(mode);
   else { $('wait').hidden = true; $('choose').hidden = false; }
